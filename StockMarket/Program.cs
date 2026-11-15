@@ -1,11 +1,14 @@
 using Entities;
 using Microsoft.EntityFrameworkCore;
-using ServiceContracts;
-using Services;
-using StockMarket;
 using Repositories;
 using RepositroyContracts;
 using Serilog;
+using ServiceContracts;
+using ServiceContracts.FinnhubServiceContracts;
+using ServiceContracts.StocksServiceContracts;
+using Services;
+using Services.StocksService;
+using StockMarket;
 using StockMarket.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((context, services, configuration) =>
@@ -14,8 +17,12 @@ builder.Host.UseSerilog((context, services, configuration) =>
 });
 #region Services
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<IFinnhubService, FinnhubService>();
-builder.Services.AddScoped<IStocksService, StocksService>();
+builder.Services.AddScoped<IFinnhubGetCompanyProfileService, FinnhubGetCompanyProfileService>();
+builder.Services.AddScoped<IFinnhubGetStockPriceQuoteService, FinnhubGetStockPriceQuoteService>();
+builder.Services.AddScoped<IFinnhubGetStocksService, FinnhubGetStocksService>();
+builder.Services.AddScoped<IFinnhubSearchStocksService, FinnhubSearchStocksService>();
+builder.Services.AddScoped<IStocksBuyOrderService, StocksBuyOrderService>();
+builder.Services.AddScoped<IStocksSellOrderService, StocksSellOrderService>();
 builder.Services.AddScoped<IFinnhubRepository, FinnhubRepository>();
 builder.Services.AddScoped<IStocksRepository, StocksRepository>();
 builder.Services.AddHttpClient();

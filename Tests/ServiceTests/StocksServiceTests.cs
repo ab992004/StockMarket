@@ -7,11 +7,14 @@ using Moq;
 using FluentAssertions;
 using Entities;
 using AutoFixture;
+using ServiceContracts.StocksServiceContracts;
+using Services.StocksService;
 namespace Tests.ServiceTests
 {
   public class StocksServiceTest
   {
-    private readonly IStocksService _stocksService;
+    private readonly IStocksBuyOrderService _stocksBuyOrderService;
+    private readonly IStocksSellOrderService _stocksSellOrderService;
     private readonly IStocksRepository _stocksRepository;
     private readonly Mock<IStocksRepository> _stocksRepositoryMock;
     private readonly IFixture _fixture;
@@ -20,7 +23,8 @@ namespace Tests.ServiceTests
       _fixture = new Fixture();
       _stocksRepositoryMock = new Mock<IStocksRepository>();
       _stocksRepository = _stocksRepositoryMock.Object;
-      _stocksService = new StocksService(_stocksRepository);
+      _stocksBuyOrderService = new StocksBuyOrderService(_stocksRepository);
+      _stocksSellOrderService = new StocksSellOrderService(_stocksRepository);
     }
 
 
@@ -35,7 +39,7 @@ namespace Tests.ServiceTests
       BuyOrderRequest? buyOrderRequest = null;
 
       //Act
-      var action = async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action = async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       //Assert
       await action.Should().ThrowAsync<ArgumentNullException>();
     }
@@ -50,7 +54,7 @@ namespace Tests.ServiceTests
       BuyOrderRequest? buyOrderRequest = new BuyOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = 1, Quantity = buyOrderQuantity };
 
       //Act
-      var action = async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action = async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -63,7 +67,7 @@ namespace Tests.ServiceTests
       BuyOrderRequest? buyOrderRequest = new BuyOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = 1, Quantity = buyOrderQuantity };
 
       //Act
-      var action = async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action = async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       //Assert
       await action.Should().ThrowAsync<ArgumentException>();
     }
@@ -77,7 +81,7 @@ namespace Tests.ServiceTests
       BuyOrderRequest? buyOrderRequest = new BuyOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = buyOrderPrice, Quantity = 1 };
 
       //Act
-      var action = async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action = async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
 
       //Assert
       await action.Should().ThrowAsync<ArgumentException>();
@@ -92,7 +96,7 @@ namespace Tests.ServiceTests
       BuyOrderRequest? buyOrderRequest = new BuyOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = 1, Quantity = buyOrderQuantity };
 
       //Act
-      var action =async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action =async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       //Assert
       await action.Should().ThrowAsync<ArgumentException>();
     }
@@ -105,7 +109,7 @@ namespace Tests.ServiceTests
       BuyOrderRequest? buyOrderRequest = new BuyOrderRequest() { StockSymbol = null, Price = 1, Quantity = 1 };
 
       //Act
-      var action = async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action = async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -121,7 +125,7 @@ namespace Tests.ServiceTests
       //{
       //  _stocksService.CreateBuyOrder(buyOrderRequest);
       //});
-      var action = async () => await _stocksService.CreateBuyOrder(buyOrderRequest);
+      var action = async () => await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -137,7 +141,7 @@ namespace Tests.ServiceTests
         .ReturnsAsync((BuyOrder c) => c);
 
       //Act
-      BuyOrderResponse actual_buyOrder = await _stocksService.CreateBuyOrder(buyOrderRequest);
+      BuyOrderResponse actual_buyOrder = await _stocksBuyOrderService.CreateBuyOrder(buyOrderRequest);
       expected_buyOrder.BuyOrderID = actual_buyOrder.BuyOrderID;
       //Assert
       actual_buyOrder.Should().BeEquivalentTo(expected_buyOrder);
@@ -159,7 +163,7 @@ namespace Tests.ServiceTests
       SellOrderRequest? sellOrderRequest = null;
 
       //Act
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
 
       //Assert
       await action.Should().ThrowAsync<ArgumentNullException>();
@@ -175,7 +179,7 @@ namespace Tests.ServiceTests
       SellOrderRequest? sellOrderRequest = new SellOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = 1, Quantity = sellOrderQuantity };
 
       //Act
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -192,7 +196,7 @@ namespace Tests.ServiceTests
       //{
       //  _stocksService.CreateSellOrder(sellOrderRequest);
       //});
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       //Assert
       await action.Should().ThrowAsync<ArgumentException>();
     }
@@ -206,7 +210,7 @@ namespace Tests.ServiceTests
       SellOrderRequest? sellOrderRequest = new SellOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = sellOrderPrice, Quantity = 1 };
 
       //Act
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -219,7 +223,7 @@ namespace Tests.ServiceTests
       SellOrderRequest? sellOrderRequest = new SellOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", Price = 1, Quantity = sellOrderQuantity };
 
       //Act
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -231,7 +235,7 @@ namespace Tests.ServiceTests
       SellOrderRequest? sellOrderRequest = new SellOrderRequest() { StockSymbol = null, Price = 1, Quantity = 1 };
 
       //Act
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -243,7 +247,7 @@ namespace Tests.ServiceTests
       SellOrderRequest? sellOrderRequest = new SellOrderRequest() { StockSymbol = "MSFT", StockName = "Microsoft", DateAndTimeOfOrder = Convert.ToDateTime("1999-12-31"), Price = 1, Quantity = 1 };
 
       //Act
-      var action = async () => await _stocksService.CreateSellOrder(sellOrderRequest);
+      var action = async () => await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -258,7 +262,7 @@ namespace Tests.ServiceTests
       _stocksRepositoryMock.Setup(temp => temp.AddSellOrder(It.IsAny<SellOrder>()))
         .ReturnsAsync((SellOrder s) => s);
       //Act
-      SellOrderResponse actual_sellOrder = await _stocksService.CreateSellOrder(sellOrderRequest);
+      SellOrderResponse actual_sellOrder = await _stocksSellOrderService.CreateSellOrder(sellOrderRequest);
       expected_sellOrder.SellOrderID = actual_sellOrder.SellOrderID;
       //Assert
       actual_sellOrder.Should().BeEquivalentTo(expected_sellOrder);
@@ -279,7 +283,7 @@ namespace Tests.ServiceTests
       _stocksRepositoryMock.Setup(temp => temp.GetBuyOrders())
         .ReturnsAsync(new List<BuyOrder>());
       //Act
-      List<BuyOrderResponse> actual_listfromGetBuyOrders = await _stocksService.GetBuyOrders();
+      List<BuyOrderResponse> actual_listfromGetBuyOrders = await _stocksBuyOrderService.GetBuyOrders();
 
       //Assert
       actual_listfromGetBuyOrders.Should().BeEmpty();
@@ -305,7 +309,7 @@ namespace Tests.ServiceTests
       _stocksRepositoryMock.Setup(temp => temp.GetBuyOrders())
         .ReturnsAsync(buyOrders);
       //Act
-      List<BuyOrderResponse> actual_buyOrders =await _stocksService.GetBuyOrders();
+      List<BuyOrderResponse> actual_buyOrders =await _stocksBuyOrderService.GetBuyOrders();
 
 
       //Assert
@@ -326,7 +330,7 @@ namespace Tests.ServiceTests
       _stocksRepositoryMock.Setup(temp => temp.GetSellOrders())
         .ReturnsAsync(new List<SellOrder>());
       //Act
-      List<SellOrderResponse> actual_sellOrders =await _stocksService.GetSellOrders();
+      List<SellOrderResponse> actual_sellOrders =await _stocksSellOrderService.GetSellOrders();
 
       //Assert
       actual_sellOrders.Should().BeEmpty();
@@ -343,7 +347,7 @@ namespace Tests.ServiceTests
       _stocksRepositoryMock.Setup(temp => temp.GetSellOrders())
         .ReturnsAsync(sellOrders);
       //Act
-      List<SellOrderResponse> actual_sellOrders = await _stocksService.GetSellOrders();
+      List<SellOrderResponse> actual_sellOrders = await _stocksSellOrderService.GetSellOrders();
 
 
       //Assert

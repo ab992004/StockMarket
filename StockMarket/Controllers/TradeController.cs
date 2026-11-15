@@ -4,6 +4,8 @@ using Microsoft.Extensions.Options;
 using Rotativa.AspNetCore;
 using ServiceContracts;
 using ServiceContracts.DTO;
+using ServiceContracts.FinnhubServiceContracts;
+using ServiceContracts.StocksServiceContracts;
 using Services;
 using StockMarket.Filters.ActionFilters;
 using StockMarket.Models;
@@ -16,8 +18,10 @@ namespace StockMarket.Controllers
   public class TradeController : Controller
   {
     private readonly TradingOptions _tradingOptions;
-    private readonly IStocksService _stocksService;
-    private readonly IFinnhubService _finnhubService;
+    private readonly IStocksBuyOrderService _stocksBuyOrderService;
+    private readonly IStocksSellOrderService _stocksSellOrderService;
+    private readonly IFinnhubGetCompanyProfileService _finnhubGetCompanyProfileService;
+    private readonly IFinnhubGetStockPriceQuoteService _finnhubGetStockPriceQuoteService;
     private readonly IConfiguration _configuration;
 
 
@@ -28,11 +32,13 @@ namespace StockMarket.Controllers
     /// <param name="stocksService">Injecting StocksService</param>
     /// <param name="finnhubService">Injecting FinnhubService</param>
     /// <param name="configuration">Injecting IConfiguration</param>
-    public TradeController(IOptions<TradingOptions> tradingOptions, IStocksService stocksService, IFinnhubService finnhubService, IConfiguration configuration)
+    public TradeController(IOptions<TradingOptions> tradingOptions,IFinnhubGetCompanyProfileService finnhubGetCompanyProfileService,IFinnhubGetStockPriceQuoteService finnhubGetStockPriceQuoteService, IStocksBuyOrderService stocksBuyOrderService, IStocksSellOrderService stocksSellOrderService, IConfiguration configuration)
     {
       _tradingOptions = tradingOptions.Value;
-      _stocksService = stocksService;
-      _finnhubService = finnhubService;
+      _stocksBuyOrderService = stocksBuyOrderService;
+      _stocksSellOrderService = stocksSellOrderService;
+      _finnhubGetCompanyProfileService = finnhubGetCompanyProfileService;
+      _finnhubGetStockPriceQuoteService = finnhubGetStockPriceQuoteService;
       _configuration = configuration;
     }
 
@@ -47,10 +53,10 @@ namespace StockMarket.Controllers
 
 
       //get company profile from API server
-      Dictionary<string, object>? companyProfileDictionary = await _finnhubService.GetCompanyProfile(stockSymbol);
+      Dictionary<string, object>? companyProfileDictionary = await _finnhubGetCompanyProfileService.GetCompanyProfile(stockSymbol);
 
       //get stock price quotes from API server
-      Dictionary<string, object>? stockQuoteDictionary = await _finnhubService.GetStockPriceQuote(stockSymbol);
+      Dictionary<string, object>? stockQuoteDictionary = await _finnhubGetStockPriceQuoteService.GetStockPriceQuote(stockSymbol);
 
 
       //create model object
@@ -75,7 +81,7 @@ namespace StockMarket.Controllers
     public async Task<IActionResult> BuyOrder(BuyOrderRequest orderRequest)
     {
       //invoke service method
-      BuyOrderResponse buyOrderResponse = await _stocksService.CreateBuyOrder(orderRequest);
+      BuyOrderResponse buyOrderResponse = await _stocksBuyOrderService.CreateBuyOrder(orderRequest);
 
       return RedirectToAction(nameof(Orders));
     }
@@ -87,7 +93,7 @@ namespace StockMarket.Controllers
     public async Task<IActionResult> SellOrder(SellOrderRequest orderRequest)
     {
       //invoke service method
-      SellOrderResponse sellOrderResponse = await _stocksService.CreateSellOrder(orderRequest);
+      SellOrderResponse sellOrderResponse = await _stocksSellOrderService.CreateSellOrder(orderRequest);
 
       return RedirectToAction(nameof(Orders));
     }
@@ -97,8 +103,8 @@ namespace StockMarket.Controllers
     public async Task<IActionResult> Orders()
     {
       //invoke service methods
-      List<BuyOrderResponse> buyOrderResponses = await _stocksService.GetBuyOrders();
-      List<SellOrderResponse> sellOrderResponses = await _stocksService.GetSellOrders();
+      List<BuyOrderResponse> buyOrderResponses = await _stocksBuyOrderService.GetBuyOrders();
+      List<SellOrderResponse> sellOrderResponses = await _stocksSellOrderService.GetSellOrders();
 
       //create model object
       Orders orders = new Orders() { BuyOrders = buyOrderResponses, SellOrders = sellOrderResponses };
@@ -109,24 +115,30 @@ namespace StockMarket.Controllers
     }
 
 
-    [Route("OrdersPDF")]
-    public async Task<IActionResult> OrdersPDF()
+    [Route("[action]")]
+    public async Task<IActionResult> OrdersToPDF()
     {
-      //Get list of orders
-      List<IOrderResponse> orders = new List<IOrderResponse>();
-      orders.AddRange(await _stocksService.GetBuyOrders());
-      orders.AddRange(await _stocksService.GetSellOrders());
-      orders = orders.OrderByDescending(temp => temp.DateAndTimeOfOrder).ToList();
-
-      ViewBag.TradingOptions = _tradingOptions;
-
-      //Return view as pdf
-      return new ViewAsPdf("OrdersPDF", orders, ViewData)
+      List<BuyOrderResponse> buyOrders = await _stocksBuyOrderService.GetBuyOrders();
+      List<SellOrderResponse> sellOrders = await _stocksSellOrderService.GetSellOrders();
+      Orders orders = new Orders()
       {
-        PageMargins = new Rotativa.AspNetCore.Options.Margins() { Top = 20, Right = 20, Bottom = 20, Left = 20 },
+        BuyOrders = buyOrders,
+        SellOrders = sellOrders
+      };
+
+      return new ViewAsPdf("OrdersToPDF", orders, ViewData)
+      {
+        PageMargins = new Rotativa.AspNetCore.Options.Margins()
+        {
+          Top = 20,
+          Bottom = 20,
+          Left = 20,
+          Right = 20
+        },
         PageOrientation = Rotativa.AspNetCore.Options.Orientation.Landscape
       };
     }
+
 
   }
 }

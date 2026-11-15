@@ -1,14 +1,15 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using ServiceContracts;
+using ServiceContracts.FinnhubServiceContracts;
 
 namespace StockMarket.ViewComponents
 {
   public class SelectedStockViewComponent : ViewComponent
   {
     private readonly TradingOptions _tradingOptions;
-    private readonly IStocksService _stocksService;
-    private readonly IFinnhubService _finnhubService;
+    private readonly IFinnhubGetCompanyProfileService _finnhubGetCompanyProfileService;
+    private readonly IFinnhubGetStockPriceQuoteService _finnhubGetStockPriceQuoteService;
     private readonly IConfiguration _configuration;
 
 
@@ -19,11 +20,11 @@ namespace StockMarket.ViewComponents
     /// <param name="stocksService">Injecting StocksService</param>
     /// <param name="finnhubService">Injecting FinnhubService</param>
     /// <param name="configuration">Injecting IConfiguration</param>
-    public SelectedStockViewComponent(IOptions<TradingOptions> tradingOptions, IStocksService stocksService, IFinnhubService finnhubService, IConfiguration configuration)
+    public SelectedStockViewComponent(IOptions<TradingOptions> tradingOptions, IFinnhubGetStockPriceQuoteService finnhubGetStockPriceQuoteService, IFinnhubGetCompanyProfileService finnhubGetCompanyProfileService, IConfiguration configuration)
     {
       _tradingOptions = tradingOptions.Value;
-      _stocksService = stocksService;
-      _finnhubService = finnhubService;
+      _finnhubGetCompanyProfileService = finnhubGetCompanyProfileService;
+      _finnhubGetStockPriceQuoteService = finnhubGetStockPriceQuoteService;
       _configuration = configuration;
     }
 
@@ -33,8 +34,8 @@ namespace StockMarket.ViewComponents
 
       if (stockSymbol != null)
       {
-        companyProfileDict = await _finnhubService.GetCompanyProfile(stockSymbol);
-        var stockPriceDict = await _finnhubService.GetStockPriceQuote(stockSymbol);
+        companyProfileDict = await _finnhubGetCompanyProfileService.GetCompanyProfile(stockSymbol);
+        var stockPriceDict = await _finnhubGetStockPriceQuoteService.GetStockPriceQuote(stockSymbol);
         if (stockPriceDict != null && companyProfileDict != null)
         {
           companyProfileDict.Add("price", stockPriceDict["c"]);

@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using ServiceContracts;
+using ServiceContracts.FinnhubServiceContracts;
+using Services;
 using StockMarket.Models;
 using System.Text.Json;
 
@@ -10,14 +12,19 @@ namespace StockMarket.Controllers
   public class StocksController : Controller
   {
     private readonly TradingOptions _tradingOptions;
-    private readonly IFinnhubService _finnhubService;
+    private readonly IFinnhubGetStocksService _finnhubGetStocksService;
+    private readonly IFinnhubSearchStocksService _finnhubSearchStocksService;
     private readonly ILogger<StocksController> _logger;
 
-    public StocksController(IOptions<TradingOptions> tradingOptions, IFinnhubService finnhubService, ILogger<StocksController> logger)
+    public StocksController(IOptions<TradingOptions> tradingOptions, 
+      IFinnhubGetStocksService finnhubGetStocksService,
+      IFinnhubSearchStocksService finnhubSearchStocksService, 
+      ILogger<StocksController> logger)
     {
       _tradingOptions = tradingOptions.Value;
-      _finnhubService = finnhubService;
       _logger = logger;
+      _finnhubGetStocksService = finnhubGetStocksService;
+      _finnhubSearchStocksService = finnhubSearchStocksService;
     }
 
     [Route("/")]
@@ -38,7 +45,7 @@ namespace StockMarket.Controllers
     private async Task<List<Stock>> GetStocksList(bool showAll)
     {
       _logger.LogInformation("GetStocksList called with showAll: {ShowAll}", showAll);
-      List<Dictionary<string, string>>? stocksDictionary = await _finnhubService.GetStocks();
+      List<Dictionary<string, string>>? stocksDictionary = await _finnhubGetStocksService.GetStocks();
       if (stocksDictionary is null)
         return new List<Stock>();
 
@@ -59,7 +66,7 @@ namespace StockMarket.Controllers
     private async Task<List<Stock>> SearchStocksList(string searchText)
     {
       _logger.LogInformation("SearchStocksList called with searchText: {SearchText}", searchText);
-      Dictionary<string, object>? response = await _finnhubService.SearchStocks(searchText);
+      Dictionary<string, object>? response = await _finnhubSearchStocksService.SearchStocks(searchText);
 
       if (response is null
           || !response.TryGetValue("result", out object? resultObj)
