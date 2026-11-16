@@ -1,9 +1,12 @@
 <Solution>
-  <Project Path="Entities/Entities.csproj" Id="ddb60acc-af82-4238-be97-2450be799e96" />
-  <Project Path="Repositories/Repositories.csproj" Id="a2426936-8961-40a0-a4a0-f109e4d551c0" />
-  <Project Path="RepositroyContracts/RepositroyContracts.csproj" Id="d63861de-9b06-4aa8-bf59-f8e231d74fa3" />
-  <Project Path="ServiceContracts/ServiceContracts.csproj" />
-  <Project Path="Services/Services.csproj" />
-  <Project Path="StockMarket/StockMarket.csproj" />
-  <Project Path="Tests/Tests.csproj" Id="7772c430-1359-4be3-ab6a-7a142e89cdb5" />
+  <Folder Name="/src/">
+    <Project Path="StockMarket.Core/StockMarket.Core.csproj" Id="4a77fc9d-bc0c-4ceb-8ffa-10c387dc418b" />
+    <Project Path="StockMarket.Infrastructure/StockMarket.Infrastructure.csproj" Id="65bab3ec-b329-4f2b-b8ce-c3c1f766bdc1" />
+    <Project Path="StockMarket/StockMarket.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="StockMarket.ControllerTests/StockMarket.ControllerTests.csproj" Id="6f7b0d6b-aa17-4a71-a2a9-f4432e7e275d" />
+    <Project Path="StockMarket.IntegrationTests/StockMarket.IntegrationTests.csproj" Id="fd035c44-0b90-4e33-9839-a17805c0f5c5" />
+    <Project Path="StockMarket.ServiceTests/StockMarket.ServiceTests.csproj" Id="26166eb0-6b9a-4de1-8795-1b6492508f56" />
+  </Folder>
 </Solution>

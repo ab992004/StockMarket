@@ -1,92 +1,88 @@
 ﻿@model StockTrade
 
 @{
- ViewBag.Title = "Trading";
- ViewBag.CurrentUrl = "~/Trade/Index";
+    ViewBag.Title = "Trading";
+    ViewBag.CurrentUrl = "~/Trade/Index";
 }
 
 <div class="text-grey ml">
- <span>Stocks</span>
- <i class="fa-solid fa-caret-right"></i>
- <span>@Model.StockName</span>
+    <span>Stocks</span>
+    <i class="fa-solid fa-caret-right"></i>
+    <span>@Model.StockName</span>
 </div>
 
 <form method="post">
- <div class="box trading-panel">
+    <div class="box trading-panel">
 
-  <div class="flex trading-panel-flex">
-   <div id="stock-price-panel">
+        <div class="flex trading-panel-flex">
+            <div id="stock-price-panel">
 
-    <div class="stock">
-     <h1 class="stock-title">@Model.StockName (@Model.StockSymbol)</h1>
-     <h2 class="stock-price"><small class="text-grey">$</small> <span class="price">@Model.Price.ToString("N")</span></h2>
+                <div class="stock">
+                    <h1 class="stock-title">@Model.StockName (@Model.StockSymbol)</h1>
+                    <h2 class="stock-price"><small class="text-grey">$</small> <span class="price">@Model.Price.ToString("N")</span></h2>
+                </div>
+
+                <div class="date"></div>
+            </div>
+
+
+
+
+            <div id="new-order-panel">
+
+                <div class="flex flex-direction-vertical">
+                    <h3 class="text-grey mb">New Order</h3>
+
+                    <label for="Quantity" class="mt">Quantity:</label>
+                    <div class="w-25">
+                        <input type="number" name="Quantity" id="Quantity" value="@Model.Quantity" min="1" max="100000" placeholder="Quantity" required="required" class="form-input mb" autofocus="autofocus" />
+                    </div>
+                </div>
+
+                <div class="button-panel">
+
+                    <button type="submit" formaction="~/Trade/SellOrder" class="button button-red-back trading-button sell-button">
+                        <i class="fa-solid fa-arrow-down"></i>
+                        <span>Sell</span>
+                    </button>
+
+                    <button type="submit" formaction="~/Trade/BuyOrder" class="button button-green-back trading-button buy-button">
+                        <i class="fa-solid fa-arrow-up"></i>
+                        <span>Buy</span>
+                    </button>
+
+                    @if (ViewBag.Errors != null)
+                    {
+                        <div class="text-red mt">
+                            <ul>
+                                @foreach (string error in ViewBag.Errors)
+                                {
+                                    <li class="ml">@error</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="date"></div>
-   </div>
 
-
-
-
-   <div id="new-order-panel">
-
-    <div class="flex flex-direction-vertical">
-     <h3 class="text-grey mb">New Order</h3>
-
-     <label for="Quantity" class="mt">Quantity:</label>
-     <div class="w-25">
-      <input type="number" name="Quantity" id="Quantity" value="@Model.Quantity" min="1" max="100000" placeholder="Quantity" required="required" class="form-input mb" autofocus="autofocus" />
-     </div>
-    </div>
-
-    <div class="button-panel">
-
-     <button type="submit" formaction="~/Trade/SellOrder" class="button button-red-back trading-button sell-button">
-      <i class="fa-solid fa-arrow-down"></i>
-      <span>Sell</span>
-     </button>
-
-     <button type="submit" formaction="~/Trade/BuyOrder" class="button button-green-back trading-button buy-button">
-      <i class="fa-solid fa-arrow-up"></i>
-      <span>Buy</span>
-     </button>
-
-     @if (ViewBag.Errors != null)
-     {
-      <div class="text-red mt">
-       <ul>
-        @foreach (string error in ViewBag.Errors)
-        {
-         <li class="ml">@error</li>
-        }
-       </ul>
-      </div>
-     }
-
-    </div>
-   </div>
-  </div>
- </div>
-
-
- <input type="hidden" name="StockSymbol" id="StockSymbol" value="@Model.StockSymbol" />
- <input type="hidden" name="StockName" id="StockName" value="@Model.StockName" />
- <input type="hidden" name="Price" id="price" value="@Model.Price" />
- <input type="hidden" id="FinnhubToken" value="@ViewBag.FinnhubToken" />
+    <input type="hidden" name="StockSymbol" id="StockSymbol" value="@Model.StockSymbol" />
+    <input type="hidden" name="StockName" id="StockName" value="@Model.StockName" />
+    <input type="hidden" name="Price" id="price" value="@Model.Price" />
 
 </form>
 
 
 @section Scripts {
-@* import the FinnhubScript.js file to update the price *@
- <script src="~/Scripts/FinnhubScript.js">
- </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js" integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js" integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.22.1/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js" integrity="sha512-qu7dMuIm2f0KcKZ3BOoP4c+Hn+r4E8PbD2Ro4rmKsOyheCxcwhzQpf6SojA76dn+owqfANzfTFUTkGA+HpHjOA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.22.1/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js" integrity="sha512-qu7dMuIm2f0KcKZ3BOoP4c+Hn+r4E8PbD2Ro4rmKsOyheCxcwhzQpf6SojA76dn+owqfANzfTFUTkGA+HpHjOA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js" integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="jquery.validate.unobtrusive.min.js" integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
- 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/Scripts/FinnhubScript.js"></script>
 }

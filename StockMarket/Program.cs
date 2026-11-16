@@ -9,6 +9,7 @@ using ServiceContracts.StocksServiceContracts;
 using Services;
 using Services.StocksService;
 using StockMarket;
+using StockMarket.Hubs;
 using StockMarket.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((context, services, configuration) =>
@@ -29,8 +30,13 @@ builder.Services.AddHttpClient();
 builder.Services.Configure<TradingOptions>(builder.Configuration.GetSection(nameof(TradingOptions)));
 builder.Services.AddDbContext<StockMarketDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+  options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+
+// SignalR + the service that relays Finnhub trades to the hub
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<FinnhubStreamService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<FinnhubStreamService>());
 #endregion
 
 var app = builder.Build();
@@ -52,6 +58,7 @@ if (!app.Environment.IsEnvironment("Test"))
 app.UseStaticFiles();
 app.UseRouting();
 app.MapControllers();
+app.MapHub<StockHub>("/stockHub");
 
 app.Run();
 
